@@ -1,10 +1,10 @@
 #Preferences
 $WarningPreference = 'SilentlyContinue'
-$ErrorActionPreference = 'Break'
+$ErrorActionPreference = 'Stop'
 
 #Variables
 $rg = "rg-nsg-workload-$(Get-Date -Format 'yyyyMMdd')"
-$region = "eastus"
+$region = "centralus"
 $username = "kodekloud" #username for the VM
 $plainPassword = "VMP@55w0rd" #your VM password
 
@@ -31,7 +31,7 @@ $workloadB = New-AzVirtualNetworkSubnetConfig `
 
 New-AzVirtualNetwork `
     -ResourceGroupName $rg `
-    -Location eastus `
+    -Location centralus `
     -Name "vnet-workloads" `
     -AddressPrefix 192.168.0.0/16 `
     -Subnet $workloadA,$workloadB  | Out-Null
@@ -42,8 +42,8 @@ for ($i = 1; $i -lt 3; $i++) {
     Write-Host "Creating workload-a-vm-$i" -ForegroundColor "Yellow" -BackgroundColor "Black"
     $spAvm = New-AzVM -Name "workload-a-vm-$i" `
         -ResourceGroupName $rg `
-        -Location eastus `
-        -Size 'Standard_B1s' `
+        -Location centralus `
+        -Size 'Standard_D2s_v4' `
         -Image "Ubuntu2204" `
         -VirtualNetworkName "vnet-workloads" `
         -SubnetName 'snet-workload-a' `
@@ -55,9 +55,9 @@ for ($i = 1; $i -lt 3; $i++) {
     Write-Host "Creating workload-b-vm-$i" -ForegroundColor "Yellow" -BackgroundColor "Black" 
     $spBvm = New-AzVM -Name "workload-b-vm-$i" `
         -ResourceGroupName $rg `
-        -Location eastus `
+        -Location centralus `
         -Image "Ubuntu2204"  `
-        -Size 'Standard_B1s' `
+        -Size 'Standard_D2s_v4' `
         -VirtualNetworkName "vnet-workloads" `
         -SubnetName 'snet-workload-b' `
         -Credential $credential `
